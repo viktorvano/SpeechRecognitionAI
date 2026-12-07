@@ -278,7 +278,7 @@ public class General {
     public static void logIntoFileIfExists(String location, String message)
     {
         try {
-            if (Parameters.logFile.exists())
+            if (debugLog && Parameters.logFile.exists())
             {
                 String timestamp = LocalDateTime.now()
                         .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"));
