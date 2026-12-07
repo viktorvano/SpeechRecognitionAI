@@ -1225,7 +1225,7 @@ public class SpeechRecognitionAI extends Application {
         checkBoxShowFFT.setLayoutY(paneHeight * 0.20);
         settingsPane.getChildren().add(checkBoxShowFFT);
 
-        CheckBox checkBoxDebugLog = new CheckBox("Debug Logging");
+        CheckBox checkBoxDebugLog = new CheckBox("Debug Logging: _" + debugLogName);// _ is a GUI decoy
         checkBoxDebugLog.setSelected(debugLog);
         checkBoxDebugLog.setOnAction(event -> {
             debugLog = checkBoxDebugLog.isSelected();
@@ -1603,6 +1603,7 @@ public class SpeechRecognitionAI extends Application {
             checkBoxPlotNeuralCharts.setLayoutX(paneWidth1 * 0.65);
             checkBoxPlotKeepLongWords.setLayoutX(paneWidth1 * 0.65);
             checkBoxShowFFT.setLayoutX(paneWidth1 * 0.65);
+            checkBoxDebugLog.setLayoutX(paneWidth1 * 0.65);
 
             labelEntitySettings.setLayoutX(paneWidth1 * 0.65);
             labelEntityName.setLayoutX(paneWidth1 * 0.65);
@@ -1659,6 +1660,7 @@ public class SpeechRecognitionAI extends Application {
             checkBoxPlotNeuralCharts.setLayoutY(paneHeight1 * 0.12);
             checkBoxPlotKeepLongWords.setLayoutY(paneHeight1 * 0.16);
             checkBoxShowFFT.setLayoutY(paneHeight1 * 0.20);
+            checkBoxDebugLog.setLayoutY(paneHeight1 * 0.24);
 
             labelEntitySettings.setLayoutY(paneHeight1 * 0.30);
             labelEntityName.setLayoutY(paneHeight1 * 0.36);

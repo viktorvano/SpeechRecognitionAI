@@ -64,8 +64,8 @@ public class Parameters {
     public static int audioServerPort = 7777;
     public static String entityName = "";
     public static String entityRole = "Worker";
-    public static final String debugLogName = "debugLog_"
-            + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+    public static final String debugLogName = "log_"
+            + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH:mm:ss"))
             + ".txt";
 
     public static boolean useIpMicOnly = false;
