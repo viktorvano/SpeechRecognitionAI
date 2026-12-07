@@ -1232,7 +1232,7 @@ public class SpeechRecognitionAI extends Application {
             saveBooleanToFile("debugLog.dat", debugLog);
         });
         checkBoxDebugLog.setLayoutX(paneWidth * 0.65);
-        checkBoxDebugLog.setLayoutY(paneHeight * 0.20);
+        checkBoxDebugLog.setLayoutY(paneHeight * 0.24);
         settingsPane.getChildren().add(checkBoxDebugLog);
 
         Label labelEntitySettings =  new Label("Entity Settings");
