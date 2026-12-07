@@ -2,6 +2,7 @@ package com.ViktorVano.SpeechRecognitionAI.Miscellaneous;
 
 import javafx.scene.chart.XYChart;
 
+import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -67,6 +68,7 @@ public class Parameters {
     public static final String debugLogName = "log_"
             + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH:mm:ss"))
             + ".txt";
+    public static final File logFile = new File(debugLogName);
 
     public static boolean useIpMicOnly = false;
 
