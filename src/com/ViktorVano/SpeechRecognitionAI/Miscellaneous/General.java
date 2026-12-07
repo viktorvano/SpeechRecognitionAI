@@ -4,6 +4,7 @@ import com.ViktorVano.SpeechRecognitionAI.Audio.RecordedAudio;
 import javafx.scene.chart.XYChart;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -259,5 +260,16 @@ public class General {
             System.out.println("New directory \"" + directoryName + "\" was created.");
         else
             System.out.println("Directory \"" + directoryName + "\" already exists.");
+    }
+
+    public static void createLogFileIfNotExist()
+    {
+        try {
+            if (!Parameters.logFile.exists()) {
+                Parameters.logFile.createNewFile();
+            }
+        } catch (IOException e) {
+            System.err.println("Failed to create debug log file: " + e.getMessage());
+        }
     }
 }

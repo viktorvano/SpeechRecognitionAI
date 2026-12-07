@@ -120,6 +120,10 @@ public class SpeechRecognitionAI extends Application {
     public void start(Stage stage)
     {
         stageReference = stage;
+        debugLog = loadBooleanFromFile("debugLog.dat", debugLog);
+        if(debugLog)
+            createLogFileIfNotExist();
+
         audioCapture = new AudioCapture();
         recordedAudio = new RecordedAudio();
         createDirectoryIfNotExist("res");
@@ -142,7 +146,6 @@ public class SpeechRecognitionAI extends Application {
         background_green = loadIntegerFromFile("background_green.dat", background_green);
         background_blue = loadIntegerFromFile("background_blue.dat", background_blue);
         showFFT = loadBooleanFromFile("showFFT.dat", showFFT);
-        debugLog = loadBooleanFromFile("debugLog.dat", debugLog);
         entityName = loadStringFromFile("entityName.dat", entityName);
         entityRole = loadStringFromFile("entityRole.dat", entityRole);
         updateBackground = true;
@@ -1230,6 +1233,8 @@ public class SpeechRecognitionAI extends Application {
         checkBoxDebugLog.setOnAction(event -> {
             debugLog = checkBoxDebugLog.isSelected();
             saveBooleanToFile("debugLog.dat", debugLog);
+            if(debugLog)
+                createLogFileIfNotExist();
         });
         checkBoxDebugLog.setLayoutX(paneWidth * 0.65);
         checkBoxDebugLog.setLayoutY(paneHeight * 0.24);
