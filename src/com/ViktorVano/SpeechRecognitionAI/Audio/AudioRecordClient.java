@@ -8,6 +8,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 
 import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.General.*;
+import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.Parameters.debugLog;
 
 public class AudioRecordClient {
     // initialize socket and input output streams
