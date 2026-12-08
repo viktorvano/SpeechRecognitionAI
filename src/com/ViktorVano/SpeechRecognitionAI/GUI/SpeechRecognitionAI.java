@@ -1042,6 +1042,9 @@ public class SpeechRecognitionAI extends Application {
         comboBoxImagination.setOnAction(event -> {
             int selectedIndex = comboBoxImagination.getSelectionModel().getSelectedIndex();
             System.out.println("Selected index: " + selectedIndex);
+            if(debugLog)
+                logIntoFileIfExists("SpeechRecognitionAI: initializeImaginationLayout: ",
+                                    "Selected index: " + selectedIndex);
             buttonImagine.setDisable(selectedIndex == -1);
         });
     }
@@ -1828,6 +1831,9 @@ public class SpeechRecognitionAI extends Application {
         stackPaneCenter.getChildren().add(lineChartAudio);
         displayedLayout = 0;
         System.out.println("Data Layout displayed.");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: initializeDataLayout: ",
+                                "Data Layout displayed.");
     }
 
     private void hideDataLayout()
@@ -1866,6 +1872,9 @@ public class SpeechRecognitionAI extends Application {
         vBoxRight.getChildren().add(labelTopology);
         displayedLayout = 1;
         System.out.println("Training Layout displayed.");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: initializeTrainingLayout: ",
+                                "Training Layout displayed.");
     }
 
     private void hideTrainingLayout()
@@ -1890,6 +1899,9 @@ public class SpeechRecognitionAI extends Application {
         hBoxBottom.getChildren().add(speechRecognitionOutput);
         displayedLayout = 2;
         System.out.println("Recognition Layout displayed.");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: displayRecognitionLayout: ",
+                                "Recognition Layout displayed.");
     }
 
     private void hideRecognitionLayout()
@@ -1908,6 +1920,9 @@ public class SpeechRecognitionAI extends Application {
         hBoxBottom.getChildren().add(labelImaginationStatus);
         displayedLayout = 3;
         System.out.println("Imagination Layout displayed.");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: displayImaginationLayout: ",
+                                "Imagination Layout displayed.");
     }
 
     private void hideImaginationLayout()
@@ -1930,6 +1945,9 @@ public class SpeechRecognitionAI extends Application {
         hBoxBottom.getChildren().add(buttonOrchestratorTable);
         displayedLayout = 4;
         System.out.println("Settings Layout displayed.");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: displaySettingsLayout: ",
+                                "Settings Layout displayed.");
     }
 
     private void hideSettingsLayout()
@@ -2049,6 +2067,9 @@ public class SpeechRecognitionAI extends Application {
             if(alertType.equals(Alert.AlertType.ERROR))
                 alert.setOnCloseRequest(event1 -> {
                     System.out.println("Leaving app from Error Prompt Handler......");
+                    if(debugLog)
+                        logIntoFileIfExists("SpeechRecognitionAI: customPrompt: ",
+                                            "Leaving app from Error Prompt Handler......");
                     System.exit(-23);
                 });
         }));
@@ -2115,6 +2136,9 @@ public class SpeechRecognitionAI extends Application {
                 i += minWordLength;// create a space between words
             }
             System.out.println("Buffer filled with generated words...");
+            if(debugLog)
+                logIntoFileIfExists("SpeechRecognitionAI: generateWordsForImagination: ",
+                                    "Buffer filled with generated words...");
             captureAudio();//clears record
             audioCapture.setRecordedAudioBuffer(buffer, bufferSize);
             recordedAudio.audioRecord = audioCapture.getRecord();
@@ -2133,9 +2157,15 @@ public class SpeechRecognitionAI extends Application {
                 }
             }
             System.out.println("New Added Words: " + (newAddedWords - lastAddedWords));
+            if(debugLog)
+                logIntoFileIfExists("SpeechRecognitionAI: generateWordsForImagination: ",
+                                    "New Added Words: " + (newAddedWords - lastAddedWords));
             lastAddedWords = newAddedWords;//update
         }
         System.out.println("Generated words capacity reached: " + wordsCapacity);
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: generateWordsForImagination: ",
+                                "Generated words capacity reached: " + wordsCapacity);
     }
 
     private int getLowestGeneratedLossIndex() {
