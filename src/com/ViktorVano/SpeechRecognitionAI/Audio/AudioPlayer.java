@@ -1,10 +1,6 @@
 package com.ViktorVano.SpeechRecognitionAI.Audio;
 
-import javafx.scene.control.Alert;
 import javax.sound.sampled.*;
-import java.io.ByteArrayInputStream;
-import java.io.PrintWriter;
-import java.io.StringWriter;
 
 import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.General.*;
 import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.Parameters.*;

@@ -1,9 +1,7 @@
 package com.ViktorVano.SpeechRecognitionAI.Audio;
 
-import java.io.PrintWriter;
-import java.io.StringWriter;
-
 import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.General.*;
+import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.Parameters.*;
 
 public class GeneratedAudio{
     public float loss = 1000000.0f;

@@ -1,10 +1,9 @@
 package com.ViktorVano.SpeechRecognitionAI.Audio;
 
 import javax.sound.sampled.AudioFormat;
-import java.io.PrintWriter;
-import java.io.StringWriter;
 
 import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.General.*;
+import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.Parameters.*;
 
 public class AudioParameters {
     public static final float sampleRate = 22000.0F;
