@@ -32,8 +32,6 @@ public class NeuralNetwork {
             for (int neuronNum = 0; neuronNum <= topology.get(layerNum); neuronNum++)
             {
                 m_layers.get(m_layers.size()-1).add(new Neuron(numOutputs, neuronNum));
-                if(debugLog)
-                    logIntoFileIfExists("NeuralNetwork: constructor", "Made a neuron: " + neuronNum);
             }
 
             // Force the bias node's output value to 1.0. It's last neuron created above
