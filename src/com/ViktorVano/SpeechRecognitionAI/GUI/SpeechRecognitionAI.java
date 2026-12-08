@@ -397,6 +397,9 @@ public class SpeechRecognitionAI extends Application {
                     {
                         detectedWordsSeries.getData().remove(i-1, i+2);
                         System.out.println("Removing a long word: " + length);
+                        if(debugLog)
+                            logIntoFileIfExists("SpeechRecognitionAI: detectWords: ",
+                                                "Removing a long word: " + length);
                         i--;
                     }
                 }else
@@ -419,6 +422,12 @@ public class SpeechRecognitionAI extends Application {
                     }catch (Exception e)
                     {
                         e.printStackTrace();
+                        if (debugLog)
+                        {
+                            StringWriter sw = new StringWriter();
+                            e.printStackTrace(new PrintWriter(sw));
+                            logIntoFileIfExists("SpeechRecognitionAI: detectWords: ", sw.toString());
+                        }
                     }
                 }
             }
@@ -430,6 +439,9 @@ public class SpeechRecognitionAI extends Application {
     public void stop()
     {
         System.out.println("Leaving the app...");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: stop: ",
+                                "Leaving the app...");
         this.textServer.stopServer();
         this.audioServer.stopServer();
         this.audioCapture.stopAudioCapture();
