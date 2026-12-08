@@ -10,7 +10,10 @@ import javafx.collections.ObservableList;
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 
+import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.General.*;
 import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.Parameters.*;
 
 public class AudioServer extends Thread{
@@ -42,11 +45,19 @@ public class AudioServer extends Thread{
 
     public void stopServer()
     {
+        if(debugLog)
+            logIntoFileIfExists("AudioServer: stopServer", "Stopping server");
         this.run = false;
         try {
             if(socket!=null)
                 socket.close();
         } catch (Exception e) {
+            if(debugLog)
+            {
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                logIntoFileIfExists("AudioServer: stopServer", sw.toString());
+            }
             e.printStackTrace();
         }
 
@@ -54,6 +65,12 @@ public class AudioServer extends Thread{
             if(server!=null)
                 server.close();
         } catch (Exception e) {
+            if(debugLog)
+            {
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                logIntoFileIfExists("AudioServer: stopServer", sw.toString());
+            }
             e.printStackTrace();
         }
 
@@ -61,6 +78,12 @@ public class AudioServer extends Thread{
             if(in!=null)
                 in.close();
         } catch (Exception e) {
+            if(debugLog)
+            {
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                logIntoFileIfExists("AudioServer: stopServer", sw.toString());
+            }
             e.printStackTrace();
         }
 
@@ -68,12 +91,20 @@ public class AudioServer extends Thread{
             if(out!=null)
                 out.close();
         } catch (Exception e) {
+            if(debugLog)
+            {
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                logIntoFileIfExists("AudioServer: stopServer", sw.toString());
+            }
             e.printStackTrace();
         }
     }
 
     @Override
     public void run() {
+        if(debugLog)
+            logIntoFileIfExists("AudioServer: run", "Starting server on port: " + port);
         super.run();
         while (run)
         {
@@ -85,13 +116,21 @@ public class AudioServer extends Thread{
             // starts server and waits for a connection
             try
             {
+                if(debugLog)
+                    logIntoFileIfExists("AudioServer: run", "Creating server socket on port: " + port);
                 server = new ServerSocket(port);
                 System.out.println("Server started");
+                if(debugLog)
+                    logIntoFileIfExists("AudioServer: run", "Server started");
 
                 System.out.println("Waiting for a client ...");
+                if(debugLog)
+                    logIntoFileIfExists("AudioServer: run", "Waiting for a client ...");
 
                 socket = server.accept();
                 System.out.println("Client accepted");
+                if(debugLog)
+                    logIntoFileIfExists("AudioServer: run", "Client accepted");
                 socket.setSoTimeout(10000);
                 socket.setSoLinger(true, 10);
 
@@ -105,11 +144,17 @@ public class AudioServer extends Thread{
                 {
                     try
                     {
+                        if(debugLog)
+                            logIntoFileIfExists("AudioServer: run", "Reading token and length");
                         receivedToken = in.readUTF();
                         length = in.readInt();
                         System.out.println("Got the Size: " + length);
+                        if(debugLog)
+                            logIntoFileIfExists("AudioServer: run", "Got the Size: " + length);
                         if(receivedToken.equals(token))
                         {
+                            if(debugLog)
+                                logIntoFileIfExists("AudioServer: run", "Valid token received");
                             int bytesRead ;
                             int len = 0;
                             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
@@ -124,7 +169,11 @@ public class AudioServer extends Thread{
                         {
                             try
                             {
+                                if(debugLog)
+                                    logIntoFileIfExists("AudioServer: run", "Invalid token received from IP: " + socket.getInetAddress());
                                 int time = 500 + (int)(5000*Math.random());
+                                if(debugLog)
+                                    logIntoFileIfExists("AudioServer: run", "Timing out for an invalid Token for " + time + "ms.");
                                 System.out.println("Timing out for an invalid Token for " + time + "ms.");
                                 System.out.println("Imposter IP: " + socket.getInetAddress());
                                 Thread.sleep(time);
@@ -137,10 +186,22 @@ public class AudioServer extends Thread{
                                 server.close();
                             }catch (Exception e)
                             {
+                                if(debugLog)
+                                {
+                                    StringWriter sw = new StringWriter();
+                                    e.printStackTrace(new PrintWriter(sw));
+                                    logIntoFileIfExists("AudioServer: run", sw.toString());
+                                }
                                 e.printStackTrace();
                             }
                         }
                     } catch (IOException e) {
+                        if(debugLog)
+                        {
+                            StringWriter sw = new StringWriter();
+                            e.printStackTrace(new PrintWriter(sw));
+                            logIntoFileIfExists("AudioServer: run", sw.toString());
+                        }
                         e.printStackTrace();
                     }
 
@@ -149,6 +210,8 @@ public class AudioServer extends Thread{
                         if(receivedToken.equals(token))
                         {
                             System.out.println("Recording received: " + buffer.length);
+                            if(debugLog)
+                                logIntoFileIfExists("AudioServer: run", "Recording received: " + buffer.length);
                             speechRecognitionAI.captureAudio();
                             audioCapture.setRecordedAudioBuffer(buffer, length);
                             while (audioCapture.isAudioRecorded())
@@ -158,6 +221,12 @@ public class AudioServer extends Thread{
                                     Thread.sleep(100);
                                 }catch (Exception e)
                                 {
+                                    if(debugLog)
+                                    {
+                                        StringWriter sw = new StringWriter();
+                                        e.printStackTrace(new PrintWriter(sw));
+                                        logIntoFileIfExists("AudioServer: run", sw.toString());
+                                    }
                                     e.printStackTrace();
                                 }
                             }
@@ -208,12 +277,16 @@ public class AudioServer extends Thread{
 
                             if(outputMessage.length() == 0)
                                 outputMessage = "No words were recognized.";
+                            if(debugLog)
+                                logIntoFileIfExists("AudioServer: run", "Sending Response: " + outputMessage);
                             System.out.println("Sending Response: " + outputMessage);
                             out.writeUTF(outputMessage);
                             out.flush();
                         }
                         else
                         {
+                            if(debugLog)
+                                logIntoFileIfExists("AudioServer: run", "Invalid TOKEN.");
                             System.out.println("Invalid TOKEN.");
                             out.writeUTF("Invalid TOKEN.");
                             out.flush();
@@ -222,6 +295,8 @@ public class AudioServer extends Thread{
                     {
                         if(buffer.length != length)
                         {
+                            if(debugLog)
+                                logIntoFileIfExists("AudioServer: run", "Error receiving a recording...");
                             System.out.println("Error receiving a recording...");
                             if(!socket.isClosed())
                             {
@@ -230,6 +305,8 @@ public class AudioServer extends Thread{
                             }
                         }else if(!useIpMic)
                         {
+                            if(debugLog)
+                                logIntoFileIfExists("AudioServer: run", "Using Hardware Mic.");
                             System.out.println("Using Hardware Mic.");
                             if(!socket.isClosed())
                             {
@@ -241,6 +318,12 @@ public class AudioServer extends Thread{
                 }
                 catch(Exception e)
                 {
+                    if(debugLog)
+                    {
+                        StringWriter sw = new StringWriter();
+                        e.printStackTrace(new PrintWriter(sw));
+                        logIntoFileIfExists("AudioServer: run", sw.toString());
+                    }
                     System.out.println(e);
                     e.printStackTrace();
 
@@ -250,6 +333,12 @@ public class AudioServer extends Thread{
                             out.flush();
                         }
                     } catch (IOException ioException) {
+                        if(debugLog)
+                        {
+                            StringWriter sw = new StringWriter();
+                            ioException.printStackTrace(new PrintWriter(sw));
+                            logIntoFileIfExists("AudioServer: run", sw.toString());
+                        }
                         ioException.printStackTrace();
                     }
                 }
@@ -257,15 +346,29 @@ public class AudioServer extends Thread{
             }
             catch(Exception e)
             {
+                if(debugLog)
+                {
+                    StringWriter sw = new StringWriter();
+                    e.printStackTrace(new PrintWriter(sw));
+                    logIntoFileIfExists("AudioServer: run", sw.toString());
+                }
                 System.out.println(e);
             }
             System.out.println("Closing connection");
 
+            if(debugLog)
+                logIntoFileIfExists("AudioServer: run", "Closing connection");
 
             try {
                 if(socket!=null)
                     socket.close();
             } catch (Exception e) {
+                if(debugLog)
+                {
+                    StringWriter sw = new StringWriter();
+                    e.printStackTrace(new PrintWriter(sw));
+                    logIntoFileIfExists("AudioServer: run", sw.toString());
+                }
                 e.printStackTrace();
             }
 
@@ -273,6 +376,12 @@ public class AudioServer extends Thread{
                 if(server!=null)
                     server.close();
             } catch (Exception e) {
+                if(debugLog)
+                {
+                    StringWriter sw = new StringWriter();
+                    e.printStackTrace(new PrintWriter(sw));
+                    logIntoFileIfExists("AudioServer: run", sw.toString());
+                }
                 e.printStackTrace();
             }
 
@@ -280,6 +389,12 @@ public class AudioServer extends Thread{
                 if(in!=null)
                     in.close();
             } catch (Exception e) {
+                if(debugLog)
+                {
+                    StringWriter sw = new StringWriter();
+                    e.printStackTrace(new PrintWriter(sw));
+                    logIntoFileIfExists("AudioServer: run", sw.toString());
+                }
                 e.printStackTrace();
             }
 
@@ -287,9 +402,17 @@ public class AudioServer extends Thread{
                 if(out!=null)
                     out.close();
             } catch (Exception e) {
+                if(debugLog)
+                {
+                    StringWriter sw = new StringWriter();
+                    e.printStackTrace(new PrintWriter(sw));
+                    logIntoFileIfExists("AudioServer: run", sw.toString());
+                }
                 e.printStackTrace();
             }
         }
+        if(debugLog)
+            logIntoFileIfExists("AudioServer: run", "Mic server stopped successfully.");
         System.out.println("Mic server stopped successfully.");
     }
 }

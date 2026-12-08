@@ -4,6 +4,10 @@ import com.ViktorVano.SpeechRecognitionAI.Miscellaneous.Parameters;
 
 import java.net.*;
 import java.io.*;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+
+import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.General.*;
 
 public class AudioRecordClient {
     // initialize socket and input output streams
@@ -17,6 +21,9 @@ public class AudioRecordClient {
     // constructor to put ip address and port
     public AudioRecordClient(String address, int port, byte[] buffer, int length)
     {
+        if(debugLog)
+            logIntoFileIfExists("AudioRecordClient: constructor", "Creating client for address: " + address + ", port: " + port);
+            
         isClientBusy = true;
         // establish a connection
         try
@@ -26,16 +33,31 @@ public class AudioRecordClient {
             socket.setSoTimeout(20000);
             System.out.println("Connected");
 
+            if(debugLog)
+                logIntoFileIfExists("AudioRecordClient: constructor", "Connected");
+                
             out = new DataOutputStream(socket.getOutputStream());
 
             in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
         }
         catch(UnknownHostException u)
         {
+            if(debugLog)
+            {
+                StringWriter sw = new StringWriter();
+                u.printStackTrace(new PrintWriter(sw));
+                logIntoFileIfExists("AudioRecordClient: constructor", sw.toString());
+            }
             System.out.println(u);
         }
         catch(IOException i)
         {
+            if(debugLog)
+            {
+                StringWriter sw = new StringWriter();
+                i.printStackTrace(new PrintWriter(sw));
+                logIntoFileIfExists("AudioRecordClient: constructor", sw.toString());
+            }
             System.out.println(i);
         }
 
@@ -57,25 +79,45 @@ public class AudioRecordClient {
         }
         catch(Exception e)
         {
+            if(debugLog)
+            {
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                logIntoFileIfExists("AudioRecordClient: constructor", sw.toString());
+            }
             e.printStackTrace();
         }
 
         response = "";
         try{
             System.out.println("Waiting for a response");
+            if(debugLog)
+                logIntoFileIfExists("AudioRecordClient: constructor", "Waiting for a response");
             response = in.readUTF();
             gotResponse = true;
+            if(debugLog)
+                logIntoFileIfExists("AudioRecordClient: constructor", "Received response: " + response);
         }catch (Exception e)
         {
             gotResponse = false;
+            if(debugLog)
+                logIntoFileIfExists("AudioRecordClient: constructor", "Connection timed out");
             System.out.println("AudioRecordClient: Connection timed out.");
         }
         System.out.println("Worker response: " + response);
+        if(debugLog)
+            logIntoFileIfExists("AudioRecordClient: constructor", "Worker response: " + response);
 
         try {
             if(socket!=null)
                 socket.close();
         } catch (Exception e) {
+            if(debugLog)
+            {
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                logIntoFileIfExists("AudioRecordClient: constructor", sw.toString());
+            }
             e.printStackTrace();
         }
 
@@ -83,6 +125,12 @@ public class AudioRecordClient {
             if(in!=null)
                 in.close();
         } catch (Exception e) {
+            if(debugLog)
+            {
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                logIntoFileIfExists("AudioRecordClient: constructor", sw.toString());
+            }
             e.printStackTrace();
         }
 
@@ -90,6 +138,12 @@ public class AudioRecordClient {
             if(out!=null)
                 out.close();
         } catch (Exception e) {
+            if(debugLog)
+            {
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                logIntoFileIfExists("AudioRecordClient: constructor", sw.toString());
+            }
             e.printStackTrace();
         }
         isClientBusy = false;
