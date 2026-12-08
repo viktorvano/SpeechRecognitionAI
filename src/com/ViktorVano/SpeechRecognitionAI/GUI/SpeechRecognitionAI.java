@@ -37,6 +37,8 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.*;
 
 import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.Files.BooleanFile.*;
@@ -225,6 +227,8 @@ public class SpeechRecognitionAI extends Application {
             Image icon = new Image(getClass().getResourceAsStream("../images/icon3.png"));
             stage.getIcons().add(icon);
             System.out.println("Icon loaded from IDE...");
+            if(debugLog)
+                logIntoFileIfExists("SpeechRecognitionAI: start: ", "Icon loaded from IDE...");
         }catch(Exception e)
         {
             try
@@ -232,9 +236,13 @@ public class SpeechRecognitionAI extends Application {
                 Image icon = new Image("com/ViktorVano/SpeechRecognitionAI/images/icon3.png");
                 stage.getIcons().add(icon);
                 System.out.println("Icon loaded from exported JAR...");
+                if(debugLog)
+                    logIntoFileIfExists("SpeechRecognitionAI: start: ", "Icon loaded from exported JAR...");
             }catch(Exception e1)
             {
                 System.out.println("Icon failed to load...");
+                if(debugLog)
+                    logIntoFileIfExists("SpeechRecognitionAI: start: ", "Icon failed to load...");
             }
         }
         displayLayout(2);//Speech Recognition Layout
@@ -319,6 +327,11 @@ public class SpeechRecognitionAI extends Application {
             {
                 System.out.println(detectedWordsSeries.getData().get(i).getXValue().toString() + " " +
                         detectedWordsSeries.getData().get(i+1).getXValue().toString());
+                if(debugLog)
+                    logIntoFileIfExists("SpeechRecognitionAI: detectWords: ",
+                            detectedWordsSeries.getData().get(i).getXValue().toString() + " " +
+                            detectedWordsSeries.getData().get(i+1).getXValue().toString());
+
                 int start = detectedWordsSeries.getData().get(i).getXValue().intValue();
                 int end = detectedWordsSeries.getData().get(i+1).getXValue().intValue();
                 if(start < 0)
@@ -330,6 +343,9 @@ public class SpeechRecognitionAI extends Application {
                     start++;
                     end++;
                     System.out.println("Shifting by a byte.");
+                    if(debugLog)
+                        logIntoFileIfExists("SpeechRecognitionAI: detectWords: ",
+                                            "Shifting by a byte.");
                 }
 
                 if(length < minWordLength)
@@ -339,6 +355,9 @@ public class SpeechRecognitionAI extends Application {
                     else
                         detectedWordsSeries.getData().remove(i-1, i+2);
                     System.out.println("Removing a short word: " + length);
+                    if(debugLog)
+                        logIntoFileIfExists("SpeechRecognitionAI: detectWords: ",
+                                            "Removing a short word: " + length);
                     i--;
                 }else if(length > maxWordLength)
                 {
@@ -350,6 +369,9 @@ public class SpeechRecognitionAI extends Application {
                             length = maxWordLength;
                             end = start + maxWordLength - 1;
                             System.out.println("Word length: " + length);
+                            if(debugLog)
+                                logIntoFileIfExists("SpeechRecognitionAI: detectWords: ",
+                                                    "Word length: " + length);
                             RecordedAudio tempRecord = new RecordedAudio();
                             tempRecord.audioRecordLength = length;
                             tempRecord.name = "word" + word;
@@ -364,6 +386,12 @@ public class SpeechRecognitionAI extends Application {
                         }catch (Exception e)
                         {
                             e.printStackTrace();
+                            if (debugLog)
+                            {
+                                StringWriter sw = new StringWriter();
+                                e.printStackTrace(new PrintWriter(sw));
+                                logIntoFileIfExists("SpeechRecognitionAI: detectWords: ", sw.toString());
+                            }
                         }
                     }else
                     {
