@@ -386,7 +386,7 @@ public class SpeechRecognitionAI extends Application {
                         }catch (Exception e)
                         {
                             e.printStackTrace();
-                            if (debugLog)
+                            if(debugLog)
                             {
                                 StringWriter sw = new StringWriter();
                                 e.printStackTrace(new PrintWriter(sw));
@@ -422,7 +422,7 @@ public class SpeechRecognitionAI extends Application {
                     }catch (Exception e)
                     {
                         e.printStackTrace();
-                        if (debugLog)
+                        if(debugLog)
                         {
                             StringWriter sw = new StringWriter();
                             e.printStackTrace(new PrintWriter(sw));
