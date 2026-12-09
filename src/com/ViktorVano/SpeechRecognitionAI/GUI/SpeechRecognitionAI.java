@@ -37,6 +37,8 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import javafx.util.Duration;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.*;
 
 import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.Files.BooleanFile.*;
@@ -120,6 +122,10 @@ public class SpeechRecognitionAI extends Application {
     public void start(Stage stage)
     {
         stageReference = stage;
+        debugLog = loadBooleanFromFile("debugLog.dat", debugLog);
+        if(debugLog)
+            createLogFileIfNotExist();
+
         audioCapture = new AudioCapture();
         recordedAudio = new RecordedAudio();
         createDirectoryIfNotExist("res");
@@ -221,6 +227,8 @@ public class SpeechRecognitionAI extends Application {
             Image icon = new Image(getClass().getResourceAsStream("../images/icon3.png"));
             stage.getIcons().add(icon);
             System.out.println("Icon loaded from IDE...");
+            if(debugLog)
+                logIntoFileIfExists("SpeechRecognitionAI: start: ", "Icon loaded from IDE...");
         }catch(Exception e)
         {
             try
@@ -228,9 +236,13 @@ public class SpeechRecognitionAI extends Application {
                 Image icon = new Image("com/ViktorVano/SpeechRecognitionAI/images/icon3.png");
                 stage.getIcons().add(icon);
                 System.out.println("Icon loaded from exported JAR...");
+                if(debugLog)
+                    logIntoFileIfExists("SpeechRecognitionAI: start: ", "Icon loaded from exported JAR...");
             }catch(Exception e1)
             {
                 System.out.println("Icon failed to load...");
+                if(debugLog)
+                    logIntoFileIfExists("SpeechRecognitionAI: start: ", "Icon failed to load...");
             }
         }
         displayLayout(2);//Speech Recognition Layout
@@ -315,6 +327,11 @@ public class SpeechRecognitionAI extends Application {
             {
                 System.out.println(detectedWordsSeries.getData().get(i).getXValue().toString() + " " +
                         detectedWordsSeries.getData().get(i+1).getXValue().toString());
+                if(debugLog)
+                    logIntoFileIfExists("SpeechRecognitionAI: detectWords: ",
+                            detectedWordsSeries.getData().get(i).getXValue().toString() + " " +
+                            detectedWordsSeries.getData().get(i+1).getXValue().toString());
+
                 int start = detectedWordsSeries.getData().get(i).getXValue().intValue();
                 int end = detectedWordsSeries.getData().get(i+1).getXValue().intValue();
                 if(start < 0)
@@ -326,6 +343,9 @@ public class SpeechRecognitionAI extends Application {
                     start++;
                     end++;
                     System.out.println("Shifting by a byte.");
+                    if(debugLog)
+                        logIntoFileIfExists("SpeechRecognitionAI: detectWords: ",
+                                            "Shifting by a byte.");
                 }
 
                 if(length < minWordLength)
@@ -335,6 +355,9 @@ public class SpeechRecognitionAI extends Application {
                     else
                         detectedWordsSeries.getData().remove(i-1, i+2);
                     System.out.println("Removing a short word: " + length);
+                    if(debugLog)
+                        logIntoFileIfExists("SpeechRecognitionAI: detectWords: ",
+                                            "Removing a short word: " + length);
                     i--;
                 }else if(length > maxWordLength)
                 {
@@ -346,6 +369,9 @@ public class SpeechRecognitionAI extends Application {
                             length = maxWordLength;
                             end = start + maxWordLength - 1;
                             System.out.println("Word length: " + length);
+                            if(debugLog)
+                                logIntoFileIfExists("SpeechRecognitionAI: detectWords: ",
+                                                    "Word length: " + length);
                             RecordedAudio tempRecord = new RecordedAudio();
                             tempRecord.audioRecordLength = length;
                             tempRecord.name = "word" + word;
@@ -360,11 +386,20 @@ public class SpeechRecognitionAI extends Application {
                         }catch (Exception e)
                         {
                             e.printStackTrace();
+                            if(debugLog)
+                            {
+                                StringWriter sw = new StringWriter();
+                                e.printStackTrace(new PrintWriter(sw));
+                                logIntoFileIfExists("SpeechRecognitionAI: detectWords: ", sw.toString());
+                            }
                         }
                     }else
                     {
                         detectedWordsSeries.getData().remove(i-1, i+2);
                         System.out.println("Removing a long word: " + length);
+                        if(debugLog)
+                            logIntoFileIfExists("SpeechRecognitionAI: detectWords: ",
+                                                "Removing a long word: " + length);
                         i--;
                     }
                 }else
@@ -387,6 +422,12 @@ public class SpeechRecognitionAI extends Application {
                     }catch (Exception e)
                     {
                         e.printStackTrace();
+                        if(debugLog)
+                        {
+                            StringWriter sw = new StringWriter();
+                            e.printStackTrace(new PrintWriter(sw));
+                            logIntoFileIfExists("SpeechRecognitionAI: detectWords: ", sw.toString());
+                        }
                     }
                 }
             }
@@ -398,6 +439,9 @@ public class SpeechRecognitionAI extends Application {
     public void stop()
     {
         System.out.println("Leaving the app...");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: stop: ",
+                                "Leaving the app...");
         this.textServer.stopServer();
         this.audioServer.stopServer();
         this.audioCapture.stopAudioCapture();
@@ -998,6 +1042,9 @@ public class SpeechRecognitionAI extends Application {
         comboBoxImagination.setOnAction(event -> {
             int selectedIndex = comboBoxImagination.getSelectionModel().getSelectedIndex();
             System.out.println("Selected index: " + selectedIndex);
+            if(debugLog)
+                logIntoFileIfExists("SpeechRecognitionAI: initializeImaginationLayout: ",
+                                    "Selected index: " + selectedIndex);
             buttonImagine.setDisable(selectedIndex == -1);
         });
     }
@@ -1223,6 +1270,18 @@ public class SpeechRecognitionAI extends Application {
         checkBoxShowFFT.setLayoutX(paneWidth * 0.65);
         checkBoxShowFFT.setLayoutY(paneHeight * 0.20);
         settingsPane.getChildren().add(checkBoxShowFFT);
+
+        CheckBox checkBoxDebugLog = new CheckBox("Debug Logging: _" + debugLogName);// _ is a GUI decoy
+        checkBoxDebugLog.setSelected(debugLog);
+        checkBoxDebugLog.setOnAction(event -> {
+            debugLog = checkBoxDebugLog.isSelected();
+            saveBooleanToFile("debugLog.dat", debugLog);
+            if(debugLog)
+                createLogFileIfNotExist();
+        });
+        checkBoxDebugLog.setLayoutX(paneWidth * 0.65);
+        checkBoxDebugLog.setLayoutY(paneHeight * 0.24);
+        settingsPane.getChildren().add(checkBoxDebugLog);
 
         Label labelEntitySettings =  new Label("Entity Settings");
         labelEntitySettings.setLayoutX(paneWidth * 0.65);
@@ -1592,6 +1651,7 @@ public class SpeechRecognitionAI extends Application {
             checkBoxPlotNeuralCharts.setLayoutX(paneWidth1 * 0.65);
             checkBoxPlotKeepLongWords.setLayoutX(paneWidth1 * 0.65);
             checkBoxShowFFT.setLayoutX(paneWidth1 * 0.65);
+            checkBoxDebugLog.setLayoutX(paneWidth1 * 0.65);
 
             labelEntitySettings.setLayoutX(paneWidth1 * 0.65);
             labelEntityName.setLayoutX(paneWidth1 * 0.65);
@@ -1648,6 +1708,7 @@ public class SpeechRecognitionAI extends Application {
             checkBoxPlotNeuralCharts.setLayoutY(paneHeight1 * 0.12);
             checkBoxPlotKeepLongWords.setLayoutY(paneHeight1 * 0.16);
             checkBoxShowFFT.setLayoutY(paneHeight1 * 0.20);
+            checkBoxDebugLog.setLayoutY(paneHeight1 * 0.24);
 
             labelEntitySettings.setLayoutY(paneHeight1 * 0.30);
             labelEntityName.setLayoutY(paneHeight1 * 0.36);
@@ -1770,6 +1831,9 @@ public class SpeechRecognitionAI extends Application {
         stackPaneCenter.getChildren().add(lineChartAudio);
         displayedLayout = 0;
         System.out.println("Data Layout displayed.");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: initializeDataLayout: ",
+                                "Data Layout displayed.");
     }
 
     private void hideDataLayout()
@@ -1808,6 +1872,9 @@ public class SpeechRecognitionAI extends Application {
         vBoxRight.getChildren().add(labelTopology);
         displayedLayout = 1;
         System.out.println("Training Layout displayed.");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: initializeTrainingLayout: ",
+                                "Training Layout displayed.");
     }
 
     private void hideTrainingLayout()
@@ -1832,6 +1899,9 @@ public class SpeechRecognitionAI extends Application {
         hBoxBottom.getChildren().add(speechRecognitionOutput);
         displayedLayout = 2;
         System.out.println("Recognition Layout displayed.");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: displayRecognitionLayout: ",
+                                "Recognition Layout displayed.");
     }
 
     private void hideRecognitionLayout()
@@ -1850,6 +1920,9 @@ public class SpeechRecognitionAI extends Application {
         hBoxBottom.getChildren().add(labelImaginationStatus);
         displayedLayout = 3;
         System.out.println("Imagination Layout displayed.");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: displayImaginationLayout: ",
+                                "Imagination Layout displayed.");
     }
 
     private void hideImaginationLayout()
@@ -1872,6 +1945,9 @@ public class SpeechRecognitionAI extends Application {
         hBoxBottom.getChildren().add(buttonOrchestratorTable);
         displayedLayout = 4;
         System.out.println("Settings Layout displayed.");
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: displaySettingsLayout: ",
+                                "Settings Layout displayed.");
     }
 
     private void hideSettingsLayout()
@@ -1991,6 +2067,9 @@ public class SpeechRecognitionAI extends Application {
             if(alertType.equals(Alert.AlertType.ERROR))
                 alert.setOnCloseRequest(event1 -> {
                     System.out.println("Leaving app from Error Prompt Handler......");
+                    if(debugLog)
+                        logIntoFileIfExists("SpeechRecognitionAI: customPrompt: ",
+                                            "Leaving app from Error Prompt Handler......");
                     System.exit(-23);
                 });
         }));
@@ -2057,6 +2136,9 @@ public class SpeechRecognitionAI extends Application {
                 i += minWordLength;// create a space between words
             }
             System.out.println("Buffer filled with generated words...");
+            if(debugLog)
+                logIntoFileIfExists("SpeechRecognitionAI: generateWordsForImagination: ",
+                                    "Buffer filled with generated words...");
             captureAudio();//clears record
             audioCapture.setRecordedAudioBuffer(buffer, bufferSize);
             recordedAudio.audioRecord = audioCapture.getRecord();
@@ -2075,9 +2157,15 @@ public class SpeechRecognitionAI extends Application {
                 }
             }
             System.out.println("New Added Words: " + (newAddedWords - lastAddedWords));
+            if(debugLog)
+                logIntoFileIfExists("SpeechRecognitionAI: generateWordsForImagination: ",
+                                    "New Added Words: " + (newAddedWords - lastAddedWords));
             lastAddedWords = newAddedWords;//update
         }
         System.out.println("Generated words capacity reached: " + wordsCapacity);
+        if(debugLog)
+            logIntoFileIfExists("SpeechRecognitionAI: generateWordsForImagination: ",
+                                "Generated words capacity reached: " + wordsCapacity);
     }
 
     private int getLowestGeneratedLossIndex() {

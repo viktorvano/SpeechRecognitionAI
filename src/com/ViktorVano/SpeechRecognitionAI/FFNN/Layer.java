@@ -2,6 +2,8 @@ package com.ViktorVano.SpeechRecognitionAI.FFNN;
 
 import java.util.ArrayList;
 
+import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.General.*;
+
 public class Layer extends ArrayList<Neuron> {
 
     public Layer()

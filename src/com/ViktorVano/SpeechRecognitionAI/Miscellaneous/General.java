@@ -3,7 +3,10 @@ package com.ViktorVano.SpeechRecognitionAI.Miscellaneous;
 import com.ViktorVano.SpeechRecognitionAI.Audio.RecordedAudio;
 import javafx.scene.chart.XYChart;
 
-import java.io.File;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -259,5 +262,48 @@ public class General {
             System.out.println("New directory \"" + directoryName + "\" was created.");
         else
             System.out.println("Directory \"" + directoryName + "\" already exists.");
+    }
+
+    public static void createLogFileIfNotExist()
+    {
+        try {
+            if (!Parameters.logFile.exists()) {
+                Parameters.logFile.createNewFile();
+            }
+        } catch (IOException e) {
+            System.err.println("Failed to create debug log file: " + e.getMessage());
+        }
+    }
+
+    public static void logIntoFileIfExists(String location, String message)
+    {
+        try {
+            if (debugLog && Parameters.logFile.exists())
+            {
+                String timestamp = LocalDateTime.now()
+                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"));
+                StringBuilder entry = new StringBuilder();
+                entry.append("[").append(timestamp).append("]");
+                if (location != null && !location.isEmpty())
+                {
+                    entry.append(" [").append(location).append("]");
+                }
+                entry.append(System.lineSeparator());
+                if (message != null)
+                {
+                    entry.append(message).append(System.lineSeparator());
+                }
+                entry.append(System.lineSeparator());
+
+                try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(
+                                                    new FileOutputStream(Parameters.logFile, true),
+                                                    StandardCharsets.UTF_8)))
+                {
+                    writer.write(entry.toString());
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Failed to log into debug log file: " + e.getMessage());
+        }
     }
 }

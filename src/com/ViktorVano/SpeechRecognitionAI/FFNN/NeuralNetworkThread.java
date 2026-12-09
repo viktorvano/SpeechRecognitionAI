@@ -12,8 +12,8 @@ import javafx.scene.chart.XYChart;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 
+import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.General.*;
 import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.Parameters.*;
-import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.General.normalizeInputs;
 
 public class NeuralNetworkThread extends Thread {
     private final NeuralNetwork neuralNetwork;
@@ -31,6 +31,8 @@ public class NeuralNetworkThread extends Thread {
 
     public NeuralNetworkThread(ArrayList<Classifier> classifier)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: constructor", "Creating neural network thread");
         this.neuralNetwork = new NeuralNetwork(topology);
         LoadWeights loadWeights = new LoadWeights();
         loadWeights.start();
@@ -49,30 +51,42 @@ public class NeuralNetworkThread extends Thread {
             result.clear();
         inputNodes = topology.get(0);
         outputNodes = topology.get(topology.size() - 1);
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: constructor", "Neural network thread created successfully");
     }
 
     public boolean isFinished()
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: isFinished", "Checking if thread is finished: " + !runThread);
         return !runThread;
     }
 
     public void startAnalysis()
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: startAnalysis", "Starting analysis");
         runThread = true;
     }
 
     public String getRecognizedMessage()
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: getRecognizedMessage", "Getting recognized message: " + recognizedMessage);
         return recognizedMessage;
     }
 
     public void setRecords(ObservableList<RecordedAudio> recordedWords)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: setRecords", "Setting records with size: " + recordedWords.size());
         this.records = recordedWords;
     }
 
     public void setOrchestratorWorkers(ObservableList<OrchestratorWorker> orchestratorWorkers, ArrayList<BufferWordMarker> bufferWordMarkers)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: setOrchestratorWorkers", "Setting orchestrator workers with size: " + orchestratorWorkers.size());
         this.bufferWordMarkers = bufferWordMarkers;
         this.orchestratorWorkers = orchestratorWorkers;
         this.recognizedOrchestratorWorker = null;
@@ -81,16 +95,22 @@ public class NeuralNetworkThread extends Thread {
 
     public OrchestratorWorker getRecognizedOrchestratorWorker()
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: getRecognizedOrchestratorWorker", "Getting recognized orchestrator worker");
         return this.recognizedOrchestratorWorker;
     }
 
     public int getWorkerWordIndex()
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: getWorkerWordIndex", "Getting worker word index: " + this.workerWordIndex);
         return this.workerWordIndex;
     }
 
     public BufferWordMarker getBufferWordMarker()
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: getBufferWordMarker", "Getting buffer word marker for index: " + this.workerWordIndex);
         if(this.workerWordIndex != -1)
             return bufferWordMarkers.get(this.workerWordIndex);
         else
@@ -99,6 +119,8 @@ public class NeuralNetworkThread extends Thread {
 
     public void analyzeWord(RecordedAudio word)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: analyzeWord", "Analyzing word");
         if(generatedRecords != null && !generatedRecords.isEmpty())
         {
             generatedRecords.clear();
@@ -109,6 +131,8 @@ public class NeuralNetworkThread extends Thread {
         showOneTimeOutput = true;
         if(this.getState() == Thread.State.NEW)
         {
+            if(debugLog)
+                logIntoFileIfExists("NeuralNetworkThread: analyzeWord", "Starting new thread");
             this.start();
         }
         this.startAnalysis();
@@ -116,6 +140,8 @@ public class NeuralNetworkThread extends Thread {
 
     public void setGeneratedAudioRecords(ArrayList<GeneratedAudio> generatedWords)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: setGeneratedAudioRecords", "Setting generated audio records with size: " + generatedWords.size());
         this.generatedTargetOutputs.clear();
         int targetIndex = generatedWords.get(0).wordIndex;
         for(int i=0; i<outputNodes; i++)
@@ -126,16 +152,21 @@ public class NeuralNetworkThread extends Thread {
                 this.generatedTargetOutputs.add(0.0f);
         }
         this.generatedRecords = generatedWords;
-        System.out.println("Generated words are set...");
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: setGeneratedAudioRecords", "Generated words are set...");
     }
 
     public ArrayList<GeneratedAudio> getGeneratedRecords()
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: getGeneratedRecords", "Getting generated records with size: " + this.generatedRecords.size());
         return this.generatedRecords;
     }
 
     private float calculateGeneratedOutputLoss(ArrayList<Float> result, ArrayList<Float> generatedTargetOutputs)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: calculateGeneratedOutputLoss", "Calculating output loss for " + result.size() + " results");
         if (result.size() != generatedTargetOutputs.size()) {
             throw new IllegalArgumentException("Output and target size must match");
         }
@@ -147,35 +178,46 @@ public class NeuralNetworkThread extends Thread {
             sumSquaredError += diff * diff;
         }
 
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: calculateGeneratedOutputLoss", "Calculated loss: " + (sumSquaredError / result.size()));
         return sumSquaredError / result.size(); // Mean Squared Error
     }
 
     private int findMaximumValueIndex(ArrayList<Float> values)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: findMaximumValueIndex", "Finding maximum value index in array of size: " + values.size());
         int maximumIndex = 0;
         for(int i=0; i<values.size(); i++)
         {
             if(values.get(i) > values.get(maximumIndex))
                 maximumIndex = i;
         }
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: findMaximumValueIndex", "Found maximum index: " + maximumIndex);
         return maximumIndex;
     }
 
     @Override
     public void run() {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetworkThread: run", "Starting neural network thread");
         super.run();
         while(true)
         {
-            System.out.println("Neural Network Thread is waiting.");
+            if(debugLog)
+                logIntoFileIfExists("NeuralNetworkThread: run", "Neural Network Thread is waiting.");
             while (!runThread){
                 try {
                     this.sleep(50);
                 }catch (Exception e)
                 {
-                    System.out.println("Neural Network Thread sleep went wrong.");
+                    if(debugLog)
+                        logIntoFileIfExists("NeuralNetworkThread: run", "Neural Network Thread sleep went wrong.");
                 }
             }
-            System.out.println("Speech being processed.");
+            if(debugLog)
+                logIntoFileIfExists("NeuralNetworkThread: run", "Speech being processed.");
             recognizedMessage = "";
             boolean scoreGeneratedAudio = false;
             int generatedWordIndex = 0;
@@ -191,7 +233,8 @@ public class NeuralNetworkThread extends Thread {
                     records.add(generatedAudio.recordedAudio);
                 }
                 scoreGeneratedAudio = true;
-                System.out.println("Generated words are going to be scored...");
+                if(debugLog)
+                    logIntoFileIfExists("NeuralNetworkThread: run", "Generated words are going to be scored...");
             }
 
             while (!records.isEmpty())
@@ -207,7 +250,8 @@ public class NeuralNetworkThread extends Thread {
                     {
                         if(entityRole.equalsIgnoreCase("Worker"))
                         {
-                            System.out.println("Word \"" + classifierOutputs.get(maximumIndex).getName() + "\" has " + (result.get(maximumIndex) * 100.0f) + "% match.");
+                            if(debugLog)
+                                logIntoFileIfExists("NeuralNetworkThread: run", "Word \"" + classifierOutputs.get(maximumIndex).getName() + "\" has " + (result.get(maximumIndex) * 100.0f) + "% match.");
                             if (recognizedMessage.length() == 0)
                                 recognizedMessage = classifierOutputs.get(maximumIndex).getName();
                             else if (classifierOutputs.get(maximumIndex).getName().length() > 0)//skips in case of an empty string ""
@@ -229,7 +273,8 @@ public class NeuralNetworkThread extends Thread {
                         }
                     } else
                     {
-                        System.out.println("Word \"" + classifierOutputs.get(maximumIndex).getName() + "\" has low  match " + (result.get(maximumIndex) * 100.0f) + "%.");
+                        if(debugLog)
+                            logIntoFileIfExists("NeuralNetworkThread: run", "Word \"" + classifierOutputs.get(maximumIndex).getName() + "\" has low  match " + (result.get(maximumIndex) * 100.0f) + "%.");
                     }
 
                     if (printNetworkValues)
@@ -237,11 +282,14 @@ public class NeuralNetworkThread extends Thread {
                         //From the fist hidden layer to the output layer. Input layer contains just a normalized data.
                         for (int layer = 1; layer < topology.size(); layer++)
                         {
-                            System.out.println("\nLayer " + layer);
+                            if(debugLog)
+                                logIntoFileIfExists("NeuralNetworkThread: run", "Layer " + layer);
                             for (int neuron = 0; neuron < topology.get(layer); neuron++)
-                                System.out.println(neuralNetwork.getNeuronOutput(layer, neuron));
+                                if(debugLog)
+                                    logIntoFileIfExists("NeuralNetworkThread: run", "Neuron " + neuron + ": " + neuralNetwork.getNeuronOutput(layer, neuron));
                         }
-                        System.out.println();//just a new line after printing the last layer
+                        if(debugLog)
+                            logIntoFileIfExists("NeuralNetworkThread: run", "New line after printing the last layer");
                     }
 
                     if (plotNeuralCharts)
@@ -297,21 +345,27 @@ public class NeuralNetworkThread extends Thread {
                     records.clear();
                 }
             }
-            System.out.println("Speech analysed.");
+            if(debugLog)
+                logIntoFileIfExists("NeuralNetworkThread: run", "Speech analysed.");
             runThread = false;
         }
     }
 
     class LoadWeights extends Thread {
         public LoadWeights(){
-
+            if(debugLog)
+                logIntoFileIfExists("NeuralNetworkThread: LoadWeights", "Creating LoadWeights thread");
         }
 
         @Override
         public void run() {
+            if(debugLog)
+                logIntoFileIfExists("NeuralNetworkThread: LoadWeights.run", "Loading neuron weights");
             super.run();
             neuralNetwork.loadNeuronWeights();
             weightsLoaded = true;
+            if(debugLog)
+                logIntoFileIfExists("NeuralNetworkThread: LoadWeights.run", "Weights loaded successfully");
         }
     }
 }

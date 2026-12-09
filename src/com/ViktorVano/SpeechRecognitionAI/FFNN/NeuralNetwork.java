@@ -7,6 +7,7 @@ import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.stream.IntStream;
 
+import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.General.*;
 import static com.ViktorVano.SpeechRecognitionAI.Miscellaneous.Parameters.*;
 import static com.ViktorVano.SpeechRecognitionAI.FFNN.Weights.allocateNewWeights;
 
@@ -14,10 +15,13 @@ public class NeuralNetwork {
 
     public NeuralNetwork(ArrayList<Integer> topology)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: constructor", "Creating neural network with topology: " + topology);
         m_loss = 0;
         m_recentAverageLoss = 0;
         int numLayers = topology.size();
-        System.out.println("Number of layers: " + numLayers);
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: constructor", "Number of layers: " + numLayers);
         m_layers = new ArrayList<>();
         for (int layerNum = 0; layerNum < numLayers; layerNum++)
         {
@@ -28,16 +32,19 @@ public class NeuralNetwork {
             for (int neuronNum = 0; neuronNum <= topology.get(layerNum); neuronNum++)
             {
                 m_layers.get(m_layers.size()-1).add(new Neuron(numOutputs, neuronNum));
-                //System.out.println("Made a neuron: " + neuronNum);
             }
 
             // Force the bias node's output value to 1.0. It's last neuron created above
             m_layers.get(m_layers.size()-1).peekLast().setOutputValue(1.0f);
         }
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: constructor", "Neural network created successfully");
     }
 
     public void feedForward(ArrayList<Float> inputValues)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: feedForward", "Starting feed forward with " + inputValues.size() + " input values");
         assert(inputValues.size() == m_layers.get(0).size() - 1);
 
         // Assign (latch) the input values into the input neurons
@@ -53,10 +60,14 @@ public class NeuralNetwork {
             IntStream.range(0, m_layers.get(layerNum).size() - 1).parallel().
                     forEach(n -> m_layers.get(finalLayerNum).get(n).feedForward(prevLayer));
         }
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: feedForward", "Feed forward completed");
     }
 
     public void backProp(ArrayList<Float> targetValues)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: backProp", "Starting backpropagation with " + targetValues.size() + " target values");
         // Calculate overall net loss (RMS of output neuron losses)
         Layer outputLayer = m_layers.get(m_layers.size()-1);
         m_loss = 0.0f;
@@ -98,27 +109,41 @@ public class NeuralNetwork {
 
             IntStream.range(0, layer.size() - 1).parallel().forEach(n -> layer.get(n).updateInputWeights(prevLayer));
         }
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: backProp", "Backpropagation completed");
     }
 
     public void getResults(ArrayList<Float> resultValues)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: getResults", "Getting results with size: " + resultValues.size());
         resultValues.clear();
 
         for (int n = 0; n < m_layers.get(m_layers.size()-1).size() - 1; n++)
         {
             resultValues.add(m_layers.get(m_layers.size()-1).get(n).getOutputValue());
         }
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: getResults", "Results retrieved successfully");
     }
 
     public float getNeuronOutput(int layer, int neuron)
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: getNeuronOutput", "Getting neuron output for layer " + layer + ", neuron " + neuron);
         return m_layers.get(layer).get(neuron).getOutputValue();
     }
 
-    public float getRecentAverageLoss() { return m_recentAverageLoss; }
+    public float getRecentAverageLoss() { 
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: getRecentAverageLoss", "Getting recent average loss: " + m_recentAverageLoss);
+        return m_recentAverageLoss; 
+    }
 
     public void saveNeuronWeights()
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: saveNeuronWeights", "Saving neuron weights");
         Toolkit.getDefaultToolkit().beep();
         System.out.println("Saving Neuron Weights...");
         savingWeightsPopUp = true;
@@ -128,7 +153,8 @@ public class NeuralNetwork {
         // Forward propagate
         for (int layerNum = 1; layerNum < m_layers.size(); layerNum++)
         {
-            System.out.println("Reading weights from Layer: " + layerNum);
+            if(debugLog)
+                logIntoFileIfExists("NeuralNetwork: saveNeuronWeights", "Reading weights from Layer: " + layerNum);
             Layer prevLayer = m_layers.get(layerNum - 1);
             for (int n = 0; n < m_layers.get(layerNum).size() - 1; n++)
             {
@@ -137,10 +163,14 @@ public class NeuralNetwork {
         }
         System.out.println("All Weights are Saved.");
         Toolkit.getDefaultToolkit().beep();
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: saveNeuronWeights", "Weights saved successfully");
     }
 
     public void loadNeuronWeights()
     {
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: loadNeuronWeights", "Loading neuron weights");
         System.out.println("Loading Weights...");
         loadingStep = 1;
         neuronIndex = 0;
@@ -187,7 +217,8 @@ public class NeuralNetwork {
         // Forward propagate
         for (int layerNum = 1; layerNum < m_layers.size(); layerNum++)
         {
-            System.out.println("Loading Layer: " + layerNum);
+            if(debugLog)
+                logIntoFileIfExists("NeuralNetwork: loadNeuronWeights", "Loading Layer: " + layerNum);
             Layer prevLayer = m_layers.get(layerNum - 1);
             for (int n = 0; n < m_layers.get(layerNum).size() - 1; n++)
             {
@@ -196,6 +227,8 @@ public class NeuralNetwork {
         }
 
         Toolkit.getDefaultToolkit().beep();
+        if(debugLog)
+            logIntoFileIfExists("NeuralNetwork: loadNeuronWeights", "Weights loaded successfully");
     }
 
     private final ArrayList<Layer> m_layers; // m_layers[layerNum][neuronNum]
